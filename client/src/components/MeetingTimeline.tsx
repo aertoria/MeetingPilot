@@ -95,13 +95,13 @@ export default function MeetingTimeline({ meetingId }: MeetingTimelineProps) {
 
   if (!meetingId) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Meeting Timeline & Engagement</h3>
+      <div className="bg-white rounded border border-gray-200">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-base font-medium text-gray-900">Meeting Timeline</h3>
         </div>
         <div className="p-4">
           <div className="flex items-center justify-center h-48">
-            <p className="text-gray-500">No active meeting</p>
+            <p className="text-sm text-gray-500">No active meeting</p>
           </div>
         </div>
       </div>
@@ -109,9 +109,9 @@ export default function MeetingTimeline({ meetingId }: MeetingTimelineProps) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Meeting Timeline & Engagement</h3>
+    <div className="bg-white rounded border border-gray-200">
+      <div className="px-4 py-3 border-b border-gray-200">
+        <h3 className="text-base font-medium text-gray-900">Meeting Timeline</h3>
       </div>
       <div className="p-4">
         <div className="relative h-48">

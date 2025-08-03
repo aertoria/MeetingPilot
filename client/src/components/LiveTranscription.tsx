@@ -59,25 +59,25 @@ export default function LiveTranscription({ meetingId }: LiveTranscriptionProps)
 
   if (!meetingId) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-96">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Live Transcription</h3>
+      <div className="bg-white rounded border border-gray-200 h-96">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-base font-medium text-gray-900">Live Transcription</h3>
         </div>
         <div className="flex items-center justify-center h-80">
-          <p className="text-gray-500">No active meeting</p>
+          <p className="text-sm text-gray-500">No active meeting</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 h-96">
-      <div className="p-4 border-b border-gray-200">
+    <div className="bg-white rounded border border-gray-200 h-96">
+      <div className="px-4 py-3 border-b border-gray-200">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Live Transcription</h3>
+          <h3 className="text-base font-medium text-gray-900">Live Transcription</h3>
           <div className="flex items-center space-x-2">
             <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-            <span className="text-sm text-gray-500">Recording</span>
+            <span className="text-xs text-gray-500">Recording</span>
           </div>
         </div>
       </div>
@@ -92,11 +92,11 @@ export default function LiveTranscription({ meetingId }: LiveTranscriptionProps)
             segments.map((segment) => (
               <div 
                 key={segment.id} 
-                className={`p-3 rounded-lg ${
+                className={`p-3 ${
                   segment.speakerId === segments[segments.length - 1]?.speakerId && 
                   segment.id === segments[segments.length - 1]?.id
-                    ? 'bg-blue-50 border-l-4 border-primary' 
-                    : 'bg-gray-50'
+                    ? 'bg-gray-50 border-l-2 border-primary' 
+                    : ''
                 }`}
               >
                 <div className="flex items-start space-x-3">

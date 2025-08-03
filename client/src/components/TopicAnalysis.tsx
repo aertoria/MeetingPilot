@@ -38,21 +38,21 @@ export default function TopicAnalysis({ meetingId }: TopicAnalysisProps) {
 
   if (!meetingId) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Key Topics</h3>
+      <div className="bg-white rounded border border-gray-200">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-base font-medium text-gray-900">Key Topics</h3>
         </div>
         <div className="p-4">
-          <p className="text-gray-500 text-center">No active meeting</p>
+          <p className="text-sm text-gray-500 text-center">No active meeting</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Key Topics</h3>
+    <div className="bg-white rounded border border-gray-200">
+      <div className="px-4 py-3 border-b border-gray-200">
+        <h3 className="text-base font-medium text-gray-900">Key Topics</h3>
       </div>
       <div className="p-4">
         {!topics || topics.length === 0 ? (

@@ -51,32 +51,25 @@ export default function FloatingActions({ meetingId }: FloatingActionsProps) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 flex flex-col space-y-3">
+    <div className="fixed bottom-6 right-6 flex items-center space-x-2">
       <Button 
-        size="icon"
-        className="w-12 h-12 bg-accent text-white hover:bg-orange-600 shadow-lg hover:shadow-xl transition-shadow"
+        size="default"
+        variant="outline"
+        className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-sm"
         onClick={handleExport}
-        title="Export Meeting Notes"
       >
-        <Download className="h-5 w-5" />
+        <Download className="h-4 w-4 mr-2" />
+        Export
       </Button>
       
       <Button 
-        size="icon"
-        className="w-12 h-12 bg-success text-white hover:bg-green-600 shadow-lg hover:shadow-xl transition-shadow"
+        size="default"
+        variant="outline"
+        className="bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-sm"
         onClick={handleGeneratePRD}
-        title="Generate PRD"
       >
-        <FileText className="h-5 w-5" />
-      </Button>
-      
-      <Button 
-        size="icon"
-        className="w-14 h-14 bg-primary text-white hover:bg-blue-700 shadow-lg hover:shadow-xl transition-shadow"
-        onClick={handleQuickActions}
-        title="Quick Actions"
-      >
-        <Plus className="h-6 w-6" />
+        <FileText className="h-4 w-4 mr-2" />
+        Generate PRD
       </Button>
     </div>
   );

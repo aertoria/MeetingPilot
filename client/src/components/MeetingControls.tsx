@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Play, Square, Pause } from "lucide-react";
+import { Play, Square, Pause, Mic } from "lucide-react";
 import type { Meeting } from "@/models/meeting";
 
 interface MeetingControlsProps {
@@ -49,9 +49,9 @@ export default function MeetingControls({
         <Button 
           onClick={handleStartMeeting}
           disabled={!isConnected}
-          className="w-full bg-success text-white hover:bg-green-600"
+          className="w-full bg-primary text-white hover:bg-primary/90"
         >
-          <Play className="mr-2 h-4 w-4" />
+          <Mic className="mr-2 h-4 w-4" />
           Start Meeting
         </Button>
         {!isConnected && (
@@ -77,13 +77,10 @@ export default function MeetingControls({
       <div className="flex space-x-2">
         <Button 
           onClick={onEndMeeting}
-          className="flex-1 bg-error text-white hover:bg-red-600"
+          className="flex-1 bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
         >
           <Square className="mr-2 h-4 w-4" />
-          End
-        </Button>
-        <Button className="bg-gray-200 text-gray-700 hover:bg-gray-300">
-          <Pause className="h-4 w-4" />
+          End Meeting
         </Button>
       </div>
     </div>

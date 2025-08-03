@@ -62,21 +62,21 @@ export default function SpeakerActivity({ meetingId }: SpeakerActivityProps) {
 
   if (!meetingId) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Speaker Activity</h3>
+      <div className="bg-white rounded border border-gray-200">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-base font-medium text-gray-900">Speaker Activity</h3>
         </div>
         <div className="p-4">
-          <p className="text-gray-500 text-center">No active meeting</p>
+          <p className="text-sm text-gray-500 text-center">No active meeting</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-      <div className="p-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Speaker Activity</h3>
+    <div className="bg-white rounded border border-gray-200">
+      <div className="px-4 py-3 border-b border-gray-200">
+        <h3 className="text-base font-medium text-gray-900">Speaker Activity</h3>
       </div>
       <div className="p-4">
         <div className="space-y-3">
@@ -86,10 +86,10 @@ export default function SpeakerActivity({ meetingId }: SpeakerActivityProps) {
             speakers.map((speaker) => (
               <div 
                 key={speaker.id}
-                className={`flex items-center justify-between p-3 rounded-lg ${
+                className={`flex items-center justify-between p-3 ${
                   speaker.isCurrentlySpeaking 
-                    ? 'bg-blue-50 border-l-4 border-primary' 
-                    : 'bg-gray-50'
+                    ? 'bg-gray-50 border-l-2 border-primary' 
+                    : ''
                 }`}
               >
                 <div className="flex items-center space-x-3">

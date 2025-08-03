@@ -44,25 +44,25 @@ export default function ActionItems({ meetingId }: ActionItemsProps) {
 
   if (!meetingId) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Identified Action Items</h3>
+      <div className="bg-white rounded border border-gray-200">
+        <div className="px-4 py-3 border-b border-gray-200">
+          <h3 className="text-base font-medium text-gray-900">Action Items</h3>
         </div>
         <div className="p-4">
-          <p className="text-gray-500 text-center">No active meeting</p>
+          <p className="text-sm text-gray-500 text-center">No active meeting</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-      <div className="p-4 border-b border-gray-200">
+    <div className="bg-white rounded border border-gray-200">
+      <div className="px-4 py-3 border-b border-gray-200">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Identified Action Items</h3>
-          <Badge variant="secondary" className="bg-blue-100 text-primary">
-            {actionItems?.length || 0} detected
-          </Badge>
+          <h3 className="text-base font-medium text-gray-900">Action Items</h3>
+          <span className="text-xs text-gray-500">
+            {actionItems?.length || 0} items
+          </span>
         </div>
       </div>
       <div className="p-4">
