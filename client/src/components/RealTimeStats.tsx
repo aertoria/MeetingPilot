@@ -54,5 +54,22 @@ export default function RealTimeStats({ meetingId }: RealTimeStatsProps) {
     },
   ];
 
-  return null;
+  return (
+    <div className="grid grid-cols-4 gap-4">
+      {stats.map((stat, index) => (
+        <div key={index} className="flex flex-col">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <p className="text-xs text-gray-500">{stat.label}</p>
+              <p className="text-xl font-medium text-gray-900 mt-1">{stat.value}</p>
+              <div className="mt-2 flex items-center text-xs">
+                <span className="text-gray-600">{stat.change}</span>
+                <span className="text-gray-500 ml-1">{stat.changeLabel}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
