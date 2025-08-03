@@ -1,0 +1,236 @@
+
+=====
+
+Skeleton design that shows how the Python domain layer and the TypeScript UI layer fit together.  It is intentionally minimal, so you can paste-in real logic as you iterate.
+
+⸻
+
+1 Python (backend) — package & class layout
+
+app/
+├─ main.py              # FastAPI bootstrap
+├─ api/                 # thin HTTP handlers
+│   ├─ meeting.py
+│   ├─ prd.py
+│   └─ action.py
+├─ domain/              # pure business objects
+│   ├─ models.py
+│   ├─ events.py
+│   └─ value_objects.py
+├─ services/            # use-cases / workflows
+│   ├─ recording_service.py
+│   ├─ transcription_service.py
+│   ├─ summarization_service.py
+│   └─ prd_service.py
+├─ infra/               # gateways & adapters
+│   ├─ db.py
+│   ├─ repositories.py
+│   ├─ llm_client.py
+│   └─ storage.py
+└─ settings.py
+
+1.1 Domain layer (pure dataclasses)
+
+# app/domain/models.py
+from dataclasses import dataclass
+from datetime import datetime
+from typing import List, Optional
+
+@dataclass
+class Attendee:
+    id: int | None
+    name: str
+
+@dataclass
+class TranscriptSegment:
+    start_ms: int
+    end_ms: int
+    speaker_label: str
+    text: str
+
+@dataclass
+class Meeting:
+    id: int | None
+    title: str
+    started_at: datetime
+    duration_s: int
+    media_path: str
+    status: str                     # uploaded, transcribed, summarized
+    attendees: List[Attendee] = None
+    transcript: List[TranscriptSegment] = None
+
+@dataclass
+class Minutes:
+    meeting_id: int
+    summary: str
+    decisions: str
+
+@dataclass
+class ActionItem:
+    id: int | None
+    meeting_id: int
+    title: str
+    owner_name: str
+    due_date: Optional[datetime]
+    status: str = "open"
+
+@dataclass
+class PRD:
+    id: int | None
+    title: str
+    body_md: str
+    source_meetings: List[int]
+
+1.2 Repositories (SQLite via SQLAlchemy, but hidden behind ports)
+
+# app/infra/repositories.py
+class MeetingRepo:
+    def add(self, meeting: Meeting) -> Meeting: ...
+    def get(self, meeting_id: int) -> Meeting: ...
+    def update(self, meeting: Meeting) -> None: ...
+
+1.3 Services (use-case orchestration)
+
+# app/services/recording_service.py
+class RecordingService:
+    def __init__(self, storage: StorageGateway, repo: MeetingRepo):
+        ...
+
+    async def save_upload(self, file_bytes: bytes, title: str) -> Meeting:
+        """Persist raw media and DB row."""
+
+# app/services/transcription_service.py
+class TranscriptionService:
+    def __init__(self, repo: MeetingRepo, whisper: WhisperClient):
+        ...
+
+    async def transcribe(self, meeting_id: int) -> None:
+        """Run faster-whisper, populate transcript segments."""
+
+# app/services/summarization_service.py
+class SummarizationService:
+    def __init__(self, llm: LLMClient, repo: MeetingRepo):
+        ...
+
+    async def generate_minutes(self, meeting_id: int) -> Minutes: ...
+    async def extract_action_items(self, meeting_id: int) -> list[ActionItem]: ...
+
+# app/services/prd_service.py
+class PRDService:
+    def __init__(self, llm: LLMClient, repo: MeetingRepo):
+        ...
+
+    async def generate_prd(self, meeting_ids: list[int]) -> PRD: ...
+
+1.4 API handlers (FastAPI)
+
+# app/api/meeting.py
+@router.post("/upload")
+async def upload(file: UploadFile, title: str = Form(...)):
+    meeting = await recording_svc.save_upload(await file.read(), title)
+    background_tasks.add_task(transcription_svc.transcribe, meeting.id)
+    return MeetingOut.from_domain(meeting)
+
+All handlers return Pydantic DTOs that mirror the domain objects and are consumed by the TypeScript client.
+
+⸻
+
+2 TypeScript (frontend) — folder & class / component map
+
+src/
+├─ api/                # thin axios wrappers
+│   ├─ meeting.ts
+│   ├─ minutes.ts
+│   └─ prd.ts
+├─ models/             # TypeScript domain mirrors
+│   ├─ meeting.ts
+│   └─ prd.ts
+├─ pages/
+│   ├─ Home.tsx
+│   └─ MeetingDetail.tsx
+├─ components/
+│   ├─ UploadForm.tsx
+│   ├─ TranscriptViewer.tsx
+│   ├─ SpeakerMapper.tsx
+│   ├─ MinutesPanel.tsx
+│   ├─ ActionItemList.tsx
+│   └─ PRDModal.tsx
+└─ hooks/
+    └─ usePolling.ts
+
+2.1 Domain models (interfaces)
+
+// src/models/meeting.ts
+export interface TranscriptSegment {
+  start_ms: number;
+  end_ms: number;
+  speaker_label: string;
+  text: string;
+}
+
+export interface Meeting {
+  id: number;
+  title: string;
+  started_at: string;        // ISO
+  duration_s: number;
+  status: "uploaded" | "transcribed" | "summarized";
+  transcript?: TranscriptSegment[];
+}
+
+2.2 API client (example)
+
+// src/api/meeting.ts
+import axios from "axios";
+import { Meeting } from "../models/meeting";
+
+export async function uploadMeeting(file: File, title: string): Promise<Meeting> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("title", title);
+  const { data } = await axios.post<Meeting>("/api/upload", form);
+  return data;
+}
+
+2.3 React component hierarchy
+
+<Home>
+  ├─ <UploadForm/>
+  └─ <MeetingListItem/>*N
+<MeetingDetail>
+  ├─ <AudioPlayer/>
+  ├─ <TranscriptViewer/>
+  │     └─ <SpeakerMapper/>   (inline edit)
+  ├─ <MinutesPanel/>
+  ├─ <ActionItemList/>
+  └─ <PRDModal/>   (generated on demand)
+
+Key patterns:
+
+Concern	Approach
+State	React Query (tanstack) for server state, local component state for form edits.
+Long jobs	usePolling(id, "/api/meeting/"+id) until status===transcribed.
+Forms	React-Hook-Form for mapping speakers, editing action items.
+Styling	Tailwind CSS via CDN or PostCSS build.
+Routing	React Router (/ → list, /meeting/:id → detail).
+
+
+⸻
+
+3 Sequence diagram (high-level)
+	1.	UploadForm → POST /upload
+	2.	FastAPI returns Meeting(id, status=uploaded)
+	3.	Background task runs transcription → sets status transcribed
+	4.	usePolling refreshes detail page; TranscriptViewer displays segments
+	5.	User maps speakers, clicks “Generate Minutes” → POST /meeting/{id}/minutes
+	6.	Backend LLM generates minutes → returns DTO → MinutesPanel renders
+	7.	Same flow for action items & PRD modal.
+
+⸻
+
+Why this layout works
+	•	Clear separation — domain logic is inside Python services/*, while HTTP handlers & SQLAlchemy details stay at the edges.
+	•	Hot-reload friendly — a single FastAPI process + SQLite file lets you iterate instantly.
+	•	Type-safe contracts — Pydantic ↔︎ TypeScript interfaces mirror each other; breaking changes surface quickly.
+	•	UI stays flat — each concern (transcript, minutes, PRD) is its own component; the parent page merely composes them.
+
+Use this skeleton as scaffolding; fill in real whisper/LLM calls and UI polish as you go.
